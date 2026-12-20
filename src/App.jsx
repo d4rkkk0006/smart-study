@@ -27,7 +27,8 @@ import {
 
 import "./App.css";
 
-const API_URL = "http://localhost:5000";
+// Render backend URL
+const API_URL = "https://smart-study-soew.onrender.com";
 
 // Detect numbered questions from PDF
 function extractQuestions(text) {
@@ -144,7 +145,6 @@ function downloadStudyPDF(questions, answers, mode) {
 
     for (const line of lines) {
       checkPage(spacing + 2);
-
       doc.text(line, margin + indent, y);
       y += spacing;
     }
@@ -197,7 +197,6 @@ function downloadStudyPDF(questions, answers, mode) {
   completedQuestions.forEach((question, index) => {
     checkPage(30);
 
-    // Question heading
     doc.setFillColor(241, 237, 251);
     doc.roundedRect(
       margin,
@@ -216,7 +215,6 @@ function downloadStudyPDF(questions, answers, mode) {
       spacing: 7
     });
 
-    // Answer heading
     writeText("ANSWER", {
       fontSize: 10,
       bold: true,
@@ -245,18 +243,17 @@ function downloadStudyPDF(questions, answers, mode) {
     y += 7;
   });
 
-  // Add page numbers
+  // Page numbers
   const totalPages = doc.internal.getNumberOfPages();
 
   for (let page = 1; page <= totalPages; page++) {
     doc.setPage(page);
-
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(130, 130, 140);
 
     doc.text(
-      `SMART STUDY  |  Page ${page} of ${totalPages}`,
+      `SMART STUDY | Page ${page} of ${totalPages}`,
       pageWidth / 2,
       pageHeight - 8,
       { align: "center" }
@@ -393,7 +390,7 @@ export default function App() {
     };
   }, [notesFile]);
 
-  // Generate answer using Gemini backend
+  // Generate answer using deployed Gemini backend
   async function generateAnswer(question) {
     if (provider !== "Gemini") {
       setAnswerError(
@@ -442,7 +439,9 @@ export default function App() {
       }));
 
     } catch (error) {
-      setAnswerError(error.message);
+      setAnswerError(
+        error.message || "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(previous => ({
         ...previous,
